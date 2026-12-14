@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pen Tracker Command Center</title>
+<style>
+  :root {
+    --navy: #0b1d2c;
+    --navy-2: #122b40;
+    --teal: #0f766e;
+    --teal-light: #e6f4f1;
+    --bg: #eef2f6;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --green: #16a34a;
+    --green-bg: #dcfce7;
+    --amber: #d97706;
+    --amber-bg: #fef3c7;
+    --red: #dc2626;
+    --red-bg: #fee2e2;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 48px;
+  }
+
+  .topbar {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 60%, var(--teal) 100%);
+    color: #fff;
+    padding: 18px 20px;
+    box-shadow: 0 4px 18px rgba(11, 29, 44, 0.18);
+  }
+
+  .topbar-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand p {
+    font-size: 0.82rem;
+    color: #cbd5e1;
+    margin-top: 4px;
+  }
+
+  .live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.25);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    margin-right: 8px;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #4ade80;
+    box-shadow: 0 0 8px #4ade80;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  button {
+    border: none;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  button:active { transform: scale(0.98); }
+
+  .btn-primary { background: #14b8a6; color: #06201d; }
+  .btn-primary:hover { background: #2dd4bf; }
+
+  .btn-light { background: #ffffff; color: var(--navy); }
+  .btn-light:hover { background: #f1f5f9; }
+
+  .btn-ghost {
+    background: rgba(255,255,255,0.12);
+    color: #ffffff;
+    border: 1px solid rgba(255,255,255,0.24);
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.2); }
+
+  .btn-danger-soft {
+    background: var(--red-bg);
+    color: var(--red);
+    padding: 6px 10px;
+    font-size: 0.78rem;
+  }
+
+  .btn-plus {
+    background: var(--teal-light);
+    color: var(--teal);
+    border: 1px solid #99f6e4;
+    padding: 6px 10px;
+    font-size: 0.78rem;
+  }
+
+  .btn-edit {
+    background: #f1f5f9;
+    color: var(--text);
+    padding: 6px 10px;
+    font-size: 0.78rem;
+  }
+
+  .container {
+    max-width: 1280px;
+    margin: 18px auto 0;
+    padding: 0 16px;
+  }
+
+  .status-banner {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 12px 16px;
+    border-right: 5px solid var(--teal);
+    box-shadow: 0 2px 10px rgba(15,23,42,0.05);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+
+  .status-banner.alert {
+    border-right-color: var(--red);
+    background: #fffafa;
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .kpi-card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 15px 16px;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .kpi-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: var(--navy);
+  }
+
+  .kpi-card.teal::before { background: var(--teal); }
+  .kpi-card.green::before { background: var(--green); }
+  .kpi-card.amber::before { background: var(--amber); }
+  .kpi-card.red::before { background: var(--red); }
+
+  .kpi-label {
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  .kpi-value {
+    font-size: 1.65rem;
+    font-weight: 800;
+    margin-top: 4px;
+    color: var(--text);
+  }
+
+  .kpi-sub {
+    font-size: 0.76rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .visual-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .panel {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+    margin-bottom: 18px;
+  }
+
+  .panel-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .panel-title {
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--navy);
+  }
+
+  .panel-sub {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .bar-row {
+    margin-bottom: 10px;
+  }
+
+  .bar-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .bar-track {
+    width: 100%;
+    height: 10px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+
+  .filters-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+    align-items: center;
+  }
+
+  input, select {
+    padding: 9px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 0.86rem;
+    background: #fff;
+    color: var(--text);
+    outline: none;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(15,118,110,0.12);
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+  }
+
+  th {
+    background: var(--navy);
+    color: #fff;
+    padding: 10px 12px;
+    text-align: right;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  tr:hover td { background: #f8fafc; }
+
+  tfoot td {
+    background: var(--navy-2);
+    color: #fff;
+    font-weight: 800;
+    border-bottom: none;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 800;
+  }
+
+  .badge-red { background: var(--red-bg); color: var(--red); }
+  .badge-green { background: var(--green-bg); color: var(--green); }
+  .badge-teal { background: var(--teal-light); color: var(--teal); }
+
+  .mobile-cards {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .m-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    background: #fff;
+  }
+
+  .m-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .m-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    background: #f8fafc;
+    padding: 8px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    margin-bottom: 10px;
+  }
+
+  .m-metrics div span { display: block; color: var(--muted); font-size: 0.7rem; }
+  .m-metrics div strong { font-size: 0.92rem; }
+
+  .m-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 1000;
+  }
+
+  .modal-backdrop.open { display: flex; }
+
+  .modal {
+    background: #fff;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 480px;
+    padding: 20px;
+    box-shadow: 0 20px 45px rgba(0,0,0,0.22);
+  }
+
+  .modal h3 {
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: var(--navy);
+    margin-bottom: 14px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .form-group.full { grid-column: 1 / -1; }
+
+  .form-group label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    background: var(--navy);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.2s ease;
+    pointer-events: none;
+    z-index: 2000;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (max-width: 960px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .visual-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 680px) {
+    .table-wrap { display: none; }
+    .mobile-cards { display: flex; }
+    .form-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div>
+        <span style="font-size:1.2rem;font-weight:800;">Pen Tracker Command Center</span>
+        <span class="live-badge"><span class="dot"></span> GITHUB PAGES READY</span>
+      </div>
+      <p>متابعة توزيع الأقلام والداتا المستلمة والستوك الفعلي حسب الـ Brick والسناتر</p>
+    </div>
+    <div class="actions">
+      <button class="btn-primary" onclick="openModal()">+ إضافة مركز / صيدلية</button>
+      <button class="btn-light" onclick="exportCSV()">تصدير Excel / CSV</button>
+      <button class="btn-ghost" onclick="loadSampleData()">بيانات تجريبية</button>
+      <button class="btn-ghost" onclick="clearAllData()">تفريغ الكل</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div id="statusBanner" class="status-banner">
+    <span id="statusText">جاري تحميل المؤشرات...</span>
+    <span id="topBrickBadge" class="badge badge-teal">أقوى Brick: -</span>
+  </div>
+
+  <section class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Active Centers</div>
+      <div class="kpi-value" id="kpiCenters">0</div>
+      <div class="kpi-sub">إجمالي المراكز والصيدليات المسجلة</div>
+    </div>
+    <div class="kpi-card teal">
+      <div class="kpi-label">Pens Distributed</div>
+      <div class="kpi-value" id="kpiDelivered">0</div>
+      <div class="kpi-sub">إجمالي الأقلام المسلمة</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">Data Received (Gross)</div>
+      <div class="kpi-value" id="kpiReceived">0</div>
+      <div class="kpi-sub">إجمالي الداتا المستلمة</div>
+    </div>
+    <div class="kpi-card teal">
+      <div class="kpi-label">Collection Rate %</div>
+      <div class="kpi-value" id="kpiRate">0.0%</div>
+      <div class="kpi-sub">نسبة تحصيل الداتا من الموزع</div>
+    </div>
+  </section>
+
+  <section class="kpi-grid">
+    <div class="kpi-card amber">
+      <div class="kpi-label">Needed Data</div>
+      <div class="kpi-value" id="kpiNeeded">0</div>
+      <div class="kpi-sub">Delivered minus Data Received</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Clinics Physical Stock</div>
+      <div class="kpi-value" id="kpiStock">0</div>
+      <div class="kpi-sub">الستوك الفعلي الموجود بالمركز</div>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-label">Missed Data Gap</div>
+      <div class="kpi-value" id="kpiMissed">0</div>
+      <div class="kpi-sub">Needed Data minus Physical Stock (min 0)</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">Strongest Brick</div>
+      <div class="kpi-value" id="kpiTopBrick" style="font-size:1.25rem;margin-top:8px;">-</div>
+      <div class="kpi-sub" id="kpiTopBrickSub">الأعلى في Gross Data</div>
+    </div>
+  </section>
+
+  <section class="visual-grid">
+    <div class="panel" style="margin-bottom:0;">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Distributed Pens Breakdown</div>
+          <div class="panel-sub">Data Received vs. Physical Stock vs. Missed</div>
+        </div>
+      </div>
+      <div id="barsPens"></div>
+    </div>
+
+    <div class="panel" style="margin-bottom:0;">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Needed Data Coverage</div>
+          <div class="panel-sub">Stock Covered vs. Missed Gap</div>
+        </div>
+      </div>
+      <div id="barsNeeded"></div>
+    </div>
+
+    <div class="panel" style="margin-bottom:0;">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Brick Potentiality Comparison</div>
+          <div class="panel-sub">Gross Data حسب كل Brick</div>
+        </div>
+      </div>
+      <div id="barsBricks"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title">Brick Potentiality &amp; Centers Intelligence</div>
+        <div class="panel-sub">تجميع وترتيب تلقائي حسب كل Brick</div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Brick</th>
+            <th>Centers</th>
+            <th>Share %</th>
+            <th>Distributed</th>
+            <th>Gross Data</th>
+            <th>Missed Data</th>
+            <th>Collection %</th>
+            <th>Status &amp; Rank</th>
+          </tr>
+        </thead>
+        <tbody id="bricksBody"></tbody>
+        <tfoot id="bricksFoot"></tfoot>
+      </table>
+    </div>
+    <div id="bricksMobile" class="mobile-cards"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title">Center &amp; Brick Reconciliation Tracker</div>
+        <div class="panel-sub">سجل المراكز والصيدليات مع تحديث فوري بضغطة +1</div>
+      </div>
+      <button class="btn-primary" onclick="openModal()">+ إضافة مركز جديد</button>
+    </div>
+
+    <div class="filters-bar">
+      <input type="text" id="searchInput" placeholder="بحث باسم المركز أو الـ Brick..." oninput="renderAll()">
+      <select id="brickFilter" onchange="renderAll()">
+        <option value="ALL">كل الـ Bricks</option>
+      </select>
+      <select id="statusFilter" onchange="renderAll()">
+        <option value="ALL">كل الحالات</option>
+        <option value="MISSED">Missed Data فقط</option>
+        <option value="CLEAN">بدون Missed Data</option>
+      </select>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Center Name</th>
+            <th>Brick</th>
+            <th>Pens Delivered</th>
+            <th>Data Received</th>
+            <th>Needed Data</th>
+            <th>Current Physical Stock</th>
+            <th>Missed Data</th>
+            <th>Collection %</th>
+            <th>Quick &amp; Edit</th>
+          </tr>
+        </thead>
+        <tbody id="centersBody"></tbody>
+        <tfoot id="centersFoot"></tfoot>
+      </table>
+    </div>
+    <div id="centersMobile" class="mobile-cards"></div>
+  </section>
+</main>
+
+<div id="modalBackdrop" class="modal-backdrop">
+  <div class="modal">
+    <h3 id="modalTitle">إضافة مركز / صيدلية</h3>
+    <form id="centerForm" onsubmit="saveCenter(event)">
+      <input type="hidden" id="editId">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>اسم المركز أو الصيدلية *</label>
+          <input type="text" id="centerName" required placeholder="مثال: Kareem Pharmacy">
+        </div>
+        <div class="form-group full">
+          <label>الـ Brick / المنطقة *</label>
+          <input type="text" id="brickName" list="brickSuggestions" required placeholder="مثال: Damanhour أو Kom Hamada">
+          <datalist id="brickSuggestions"></datalist>
+        </div>
+        <div class="form-group">
+          <label>Pens Delivered *</label>
+          <input type="number" id="pensDelivered" min="0" required value="0">
+        </div>
+        <div class="form-group">
+          <label>Data Received *</label>
+          <input type="number" id="dataReceived" min="0" required value="0">
+        </div>
+        <div class="form-group full">
+          <label>Current Physical Stock *</label>
+          <input type="number" id="physicalStock" min="0" required value="0">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-edit" onclick="closeModal()">إلغاء</button>
+        <button type="submit" class="btn-primary">حفظ البيانات</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const STORAGE_KEY = "pen_tracker_command_center_v1";
+
+const SAMPLE_DATA = [
+  { id: 1, center: "Nagham Fayad Ph", brick: "Kom Hamada", delivered: 8, received: 1, stock: 7 },
+  { id: 2, center: "Kareem Ph", brick: "Damanhour", delivered: 10, received: 6, stock: 4 },
+  { id: 3, center: "Al Hedaya Ph", brick: "Damanhour", delivered: 2, received: 0, stock: 1 }
+];
+
+let records = [];
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2400);
+}
+
+function loadFromStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      records = JSON.parse(raw);
+    } else {
+      records = [...SAMPLE_DATA];
+      saveToStorage();
+    }
+  } catch (e) {
+    records = [...SAMPLE_DATA];
+  }
+}
+
+function saveToStorage() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+  } catch (e) {}
+}
+
+function computeRow(r) {
+  const delivered = Number(r.delivered) || 0;
+  const received = Number(r.received) || 0;
+  const stock = Number(r.stock) || 0;
+  const neededData = Math.max(0, delivered - received);
+  const missedData = Math.max(0, neededData - stock);
+  const rate = delivered > 0 ? (received / delivered) * 100 : 0;
+  return { ...r, delivered, received, stock, neededData, missedData, rate };
+}
+
+function loadSampleData() {
+  records = [...SAMPLE_DATA];
+  saveToStorage();
+  renderAll();
+  showToast("تم تحميل البيانات التجريبية");
+}
+
+function clearAllData() {
+  if (!confirm("هل تريد تفريغ كل المراكز المسجلة؟")) return;
+  records = [];
+  saveToStorage();
+  renderAll();
+  showToast("تم تفريغ البيانات");
+}
+
+function openModal(id = null) {
+  document.getElementById("modalBackdrop").classList.add("open");
+  const brickList = document.getElementById("brickSuggestions");
+  const uniqueBricks = [...new Set(records.map(r => r.brick.trim()).filter(Boolean))];
+  brickList.innerHTML = uniqueBricks.map(b => `<option value="${b}">`).join("");
+
+  if (id !== null) {
+    const item = records.find(x => x.id === id);
+    if (item) {
+      document.getElementById("modalTitle").textContent = "تعديل بيانات المركز";
+      document.getElementById("editId").value = item.id;
+      document.getElementById("centerName").value = item.center;
+      document.getElementById("brickName").value = item.brick;
+      document.getElementById("pensDelivered").value = item.delivered;
+      document.getElementById("dataReceived").value = item.received;
+      document.getElementById("physicalStock").value = item.stock;
+      return;
+    }
+  }
+
+  document.getElementById("modalTitle").textContent = "إضافة مركز / صيدلية";
+  document.getElementById("editId").value = "";
+  document.getElementById("centerForm").reset();
+  document.getElementById("pensDelivered").value = 0;
+  document.getElementById("dataReceived").value = 0;
+  document.getElementById("physicalStock").value = 0;
+}
+
+function closeModal() {
+  document.getElementById("modalBackdrop").classList.remove("open");
+}
+
+function saveCenter(e) {
+  e.preventDefault();
+  const editId = document.getElementById("editId").value;
+  const center = document.getElementById("centerName").value.trim();
+  const brick = document.getElementById("brickName").value.trim();
+  const delivered = Math.max(0, parseInt(document.getElementById("pensDelivered").value, 10) || 0);
+  const received = Math.max(0, parseInt(document.getElementById("dataReceived").value, 10) || 0);
+  const stock = Math.max(0, parseInt(document.getElementById("physicalStock").value, 10) || 0);
+
+  if (!center || !brick) return;
+
+  if (editId) {
+    const idx = records.findIndex(x => String(x.id) === String(editId));
+    if (idx > -1) {
+      records[idx] = { id: records[idx].id, center, brick, delivered, received, stock };
+    }
+    showToast("تم تحديث بيانات المركز");
+  } else {
+    const nextId = records.length ? Math.max(...records.map(x => Number(x.id) || 0)) + 1 : 1;
+    records.push({ id: nextId, center, brick, delivered, received, stock });
+    showToast("تمت إضافة المركز بنجاح");
+  }
+
+  saveToStorage();
+  closeModal();
+  renderAll();
+}
+
+function quickPlusOne(id) {
+  const item = records.find(x => x.id === id);
+  if (!item) return;
+  item.received = (Number(item.received) || 0) + 1;
+  if ((Number(item.stock) || 0) > 0) {
+    item.stock = Number(item.stock) - 1;
+  }
+  saveToStorage();
+  renderAll();
+  showToast("تم تسجيل +1 Data Received لـ " + item.center);
+}
+
+function deleteCenter(id) {
+  if (!confirm("حذف هذا المركز من السجل؟")) return;
+  records = records.filter(x => x.id !== id);
+  saveToStorage();
+  renderAll();
+  showToast("تم حذف المركز");
+}
+
+function exportCSV() {
+  const computed = records.map(computeRow);
+  const headers = ["Center Name", "Brick", "Pens Delivered", "Data Received", "Needed Data", "Current Physical Stock", "Missed Data", "Collection Rate %"];
+  const rows = computed.map(r => [
+    '"' + r.center.replace(/"/g, '""') + '"',
+    '"' + r.brick.replace(/"/g, '""') + '"',
+    r.delivered,
+    r.received,
+    r.neededData,
+    r.stock,
+    r.missedData,
+    r.rate.toFixed(1) + "%"
+  ].join(","));
+
+  const csvContent = "﻿" + [headers.join(","), ...rows].join("
+");
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "Pen_Tracker_Report.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("تم تصدير ملف CSV / Excel");
+}
+
+function renderBarItem(label, val, maxVal, color) {
+  const pct = maxVal > 0 ? Math.min(100, Math.max(0, (val / maxVal) * 100)) : 0;
+  return `
+    <div class="bar-row">
+      <div class="bar-meta">
+        <span>${label}</span>
+        <span>${val}</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${pct.toFixed(1)}%;background:${color};"></div>
+      </div>
+    </div>
+  `;
+}
+
+function renderAll() {
+  const computed = records.map(computeRow);
+
+  const totalCenters = computed.length;
+  const totalDelivered = computed.reduce((s, r) => s + r.delivered, 0);
+  const totalReceived = computed.reduce((s, r) => s + r.received, 0);
+  const totalNeeded = computed.reduce((s, r) => s + r.neededData, 0);
+  const totalStock = computed.reduce((s, r) => s + r.stock, 0);
+  const totalMissed = computed.reduce((s, r) => s + r.missedData, 0);
+  const missedCentersCount = computed.filter(r => r.missedData > 0).length;
+  const collectionRate = totalDelivered > 0 ? (totalReceived / totalDelivered) * 100 : 0;
+
+  const brickMap = new Map();
+  for (const r of computed) {
+    const key = r.brick.trim();
+    if (!brickMap.has(key)) {
+      brickMap.set(key, { brick: key, centers: 0, delivered: 0, received: 0, missed: 0 });
+    }
+    const b = brickMap.get(key);
+    b.centers += 1;
+    b.delivered += r.delivered;
+    b.received += r.received;
+    b.missed += r.missedData;
+  }
+
+  const bricksList = [...brickMap.values()].sort((a, b) => b.received - a.received || b.delivered - a.delivered);
+  const topBrick = bricksList.length > 0 && bricksList[0].received > 0 ? bricksList[0].brick : (bricksList[0]?.brick || "-");
+
+  document.getElementById("kpiCenters").textContent = totalCenters;
+  document.getElementById("kpiDelivered").textContent = totalDelivered;
+  document.getElementById("kpiReceived").textContent = totalReceived;
+  document.getElementById("kpiRate").textContent = collectionRate.toFixed(1) + "%";
+  document.getElementById("kpiNeeded").textContent = totalNeeded;
+  document.getElementById("kpiStock").textContent = totalStock;
+  document.getElementById("kpiMissed").textContent = totalMissed;
+  document.getElementById("kpiTopBrick").textContent = topBrick;
+  document.getElementById("kpiTopBrickSub").textContent = bricksList.length > 0 ? "Gross Data: " + bricksList[0].received : "لا توجد بيانات بعد";
+
+  const banner = document.getElementById("statusBanner");
+  const statusText = document.getElementById("statusText");
+  const topBadge = document.getElementById("topBrickBadge");
+  topBadge.textContent = "أقوى Brick: " + topBrick;
+
+  if (totalCenters === 0) {
+    banner.classList.remove("alert");
+    statusText.textContent = "جاهز لإدخال البيانات — أضف المراكز والـ Bricks لبدء التحليل اللحظي.";
+  } else if (totalMissed > 0) {
+    banner.classList.add("alert");
+    statusText.textContent = `تنبيه متابعة: يوجد ${totalMissed} Missed Data في ${missedCentersCount} مركز/صيدلية | نسبة التحصيل: ${collectionRate.toFixed(1)}%`;
+  } else {
+    banner.classList.remove("alert");
+    statusText.textContent = `كل المراكز منتظمة — 0 Missed Data | نسبة التحصيل: ${collectionRate.toFixed(1)}%`;
+  }
+
+  const maxPens = Math.max(1, totalDelivered, totalReceived + totalStock + totalMissed);
+  document.getElementById("barsPens").innerHTML =
+    renderBarItem("Data Received", totalReceived, maxPens, "#16a34a") +
+    renderBarItem("Physical Stock", totalStock, maxPens, "#d97706") +
+    renderBarItem("Missed Data", totalMissed, maxPens, "#dc2626");
+
+  const stockCovered = Math.max(0, totalNeeded - totalMissed);
+  const maxNeeded = Math.max(1, totalNeeded, stockCovered + totalMissed);
+  document.getElementById("barsNeeded").innerHTML =
+    renderBarItem("Stock Covered", stockCovered, maxNeeded, "#0f766e") +
+    renderBarItem("Missed Gap", totalMissed, maxNeeded, "#dc2626");
+
+  const maxBrickVal = Math.max(1, ...bricksList.map(b => b.received));
+  document.getElementById("barsBricks").innerHTML = bricksList.length > 0
+    ? bricksList.map(b => renderBarItem(b.brick, b.received, maxBrickVal, "#0f766e")).join("")
+    : `<div style="color:#64748b;font-size:0.84rem;">لا توجد Bricks بعد</div>`;
+
+  const brickFilterEl = document.getElementById("brickFilter");
+  const prevFilter = brickFilterEl.value;
+  brickFilterEl.innerHTML = `<option value="ALL">كل الـ Bricks</option>` +
+    bricksList.map(b => `<option value="${b.brick}">${b.brick}</option>`).join("");
+  if ([...brickFilterEl.options].some(o => o.value === prevFilter)) {
+    brickFilterEl.value = prevFilter;
+  }
+
+  const bricksBody = document.getElementById("bricksBody");
+  const bricksFoot = document.getElementById("bricksFoot");
+  const bricksMobile = document.getElementById("bricksMobile");
+
+  if (bricksList.length === 0) {
+    bricksBody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#64748b;">لا توجد Bricks مسجلة بعد</td></tr>`;
+    bricksFoot.innerHTML = "";
+    bricksMobile.innerHTML = `<div style="text-align:center;color:#64748b;padding:12px;">لا توجد Bricks مسجلة بعد</div>`;
+  } else {
+    bricksBody.innerHTML = bricksList.map((b, idx) => {
+      const share = totalCenters > 0 ? (b.centers / totalCenters) * 100 : 0;
+      const bRate = b.delivered > 0 ? (b.received / b.delivered) * 100 : 0;
+      const rankBadge = idx === 0
+        ? `<span class="badge badge-green">#1 Top Brick</span>`
+        : `<span class="badge badge-teal">#${idx + 1} Active</span>`;
+      return `
+        <tr>
+          <td><strong>${b.brick}</strong></td>
+          <td>${b.centers}</td>
+          <td>${share.toFixed(1)}%</td>
+          <td>${b.delivered}</td>
+          <td><strong>${b.received}</strong></td>
+          <td>${b.missed > 0 ? `<span class="badge badge-red">${b.missed}</span>` : `<span class="badge badge-green">0</span>`}</td>
+          <td>${bRate.toFixed(1)}%</td>
+          <td>${rankBadge}</td>
+        </tr>
+      `;
+    }).join("");
+
+    bricksFoot.innerHTML = `
+      <tr>
+        <td>TOTAL (${bricksList.length})</td>
+        <td>${totalCenters}</td>
+        <td>100.0%</td>
+        <td>${totalDelivered}</td>
+        <td>${totalReceived}</td>
+        <td>${totalMissed}</td>
+        <td>${collectionRate.toFixed(1)}%</td>
+        <td>-</td>
+      </tr>
+    `;
+
+    bricksMobile.innerHTML = bricksList.map((b, idx) => {
+      const share = totalCenters > 0 ? (b.centers / totalCenters) * 100 : 0;
+      return `
+        <div class="m-card">
+          <div class="m-card-top">
+            <div>
+              <strong>${b.brick}</strong>
+              <div style="font-size:0.76rem;color:#64748b;">${b.centers} Centers (${share.toFixed(1)}%)</div>
+            </div>
+            <span class="badge ${idx === 0 ? "badge-green" : "badge-teal"}">${idx === 0 ? "#1 Top" : "#" + (idx + 1)}</span>
+          </div>
+          <div class="m-metrics">
+            <div><span>Distributed</span><strong>${b.delivered}</strong></div>
+            <div><span>Gross Data</span><strong>${b.received}</strong></div>
+            <div><span>Missed</span><strong>${b.missed}</strong></div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const bSel = document.getElementById("brickFilter").value;
+  const sSel = document.getElementById("statusFilter").value;
+
+  const filtered = computed.filter(r => {
+    const matchText = !q || r.center.toLowerCase().includes(q) || r.brick.toLowerCase().includes(q);
+    const matchBrick = bSel === "ALL" || r.brick === bSel;
+    const matchStatus = sSel === "ALL" || (sSel === "MISSED" && r.missedData > 0) || (sSel === "CLEAN" && r.missedData === 0);
+    return matchText && matchBrick && matchStatus;
+  });
+
+  const centersBody = document.getElementById("centersBody");
+  const centersFoot = document.getElementById("centersFoot");
+  const centersMobile = document.getElementById("centersMobile");
+
+  if (filtered.length === 0) {
+    centersBody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:#64748b;">لا توجد مراكز مطابقة للبحث أو الفلتر</td></tr>`;
+    centersFoot.innerHTML = "";
+    centersMobile.innerHTML = `<div style="text-align:center;color:#64748b;padding:12px;">لا توجد مراكز مطابقة</div>`;
+  } else {
+    centersBody.innerHTML = filtered.map(r => `
+      <tr>
+        <td><strong>${r.center}</strong></td>
+        <td><span class="badge badge-teal">${r.brick}</span></td>
+        <td>${r.delivered}</td>
+        <td><strong>${r.received}</strong></td>
+        <td>${r.neededData}</td>
+        <td>${r.stock}</td>
+        <td>${r.missedData > 0 ? `<span class="badge badge-red">${r.missedData}</span>` : `<span class="badge badge-green">0</span>`}</td>
+        <td>${r.rate.toFixed(1)}%</td>
+        <td>
+          <button class="btn-plus" onclick="quickPlusOne(${r.id})">+1 Data</button>
+          <button class="btn-edit" onclick="openModal(${r.id})">تعديل</button>
+          <button class="btn-danger-soft" onclick="deleteCenter(${r.id})">حذف</button>
+        </td>
+      </tr>
+    `).join("");
+
+    const fDel = filtered.reduce((s, r) => s + r.delivered, 0);
+    const fRec = filtered.reduce((s, r) => s + r.received, 0);
+    const fNeed = filtered.reduce((s, r) => s + r.neededData, 0);
+    const fStock = filtered.reduce((s, r) => s + r.stock, 0);
+    const fMiss = filtered.reduce((s, r) => s + r.missedData, 0);
+    const fRate = fDel > 0 ? (fRec / fDel) * 100 : 0;
+
+    centersFoot.innerHTML = `
+      <tr>
+        <td colspan="2">TOTAL (${filtered.length} Centers)</td>
+        <td>${fDel}</td>
+        <td>${fRec}</td>
+        <td>${fNeed}</td>
+        <td>${fStock}</td>
+        <td>${fMiss}</td>
+        <td>${fRate.toFixed(1)}%</td>
+        <td>-</td>
+      </tr>
+    `;
+
+    centersMobile.innerHTML = filtered.map(r => `
+      <div class="m-card">
+        <div class="m-card-top">
+          <div>
+            <strong>${r.center}</strong>
+            <div style="font-size:0.78rem;color:#64748b;">Brick: ${r.brick}</div>
+          </div>
+          ${r.missedData > 0 ? `<span class="badge badge-red">Missed: ${r.missedData}</span>` : `<span class="badge badge-green">On Track</span>`}
+        </div>
+        <div class="m-metrics">
+          <div><span>Delivered</span><strong>${r.delivered}</strong></div>
+          <div><span>Received</span><strong>${r.received}</strong></div>
+          <div><span>Needed / Stock</span><strong>${r.neededData} / ${r.stock}</strong></div>
+        </div>
+        <div class="m-actions">
+          <button class="btn-plus" onclick="quickPlusOne(${r.id})">+1 Data</button>
+          <button class="btn-edit" onclick="openModal(${r.id})">تعديل</button>
+          <button class="btn-danger-soft" onclick="deleteCenter(${r.id})">حذف</button>
+        </div>
+      </div>
+    `).join("");
+  }
+}
+
+loadFromStorage();
+renderAll();
+</script>
+</body>
+</html>
